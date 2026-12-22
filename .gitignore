@@ -1,0 +1,9 @@
+target/
+dist-local/
+evidence/
+build.log
+*.ppm
+tools/eidrag
+tools/iced-tester-new-slider
+tools/iced-tester-old-slider
+tools/wgsl2glsl/target/

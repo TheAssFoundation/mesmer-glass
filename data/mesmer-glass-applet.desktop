@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Mesmer Glass
+Comment=Liquid glass lens controls (liquidGL port)
+Type=Application
+Exec=@BINDIR@/mesmer-glass-applet
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Glass;Lens;
+Icon=mesmer-glass-applet-symbolic
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-OverflowPriority=10

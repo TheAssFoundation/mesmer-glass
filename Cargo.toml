@@ -1,0 +1,21 @@
+[package]
+name = "mesmer-glass-applet"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "COSMIC panel applet: liquidGL-style glass lens (port of naughtyduk/liquidGL 88f681a, MIT)"
+publish = false
+repository = "https://github.com/TheAssFoundation/mesmer-glass"
+
+[workspace]
+
+[dependencies]
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+wgpu = "28.0"
+
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic"
+rev = "3479b2fdd44c91d573628afd28888beefbb62ddc"
+default-features = false
+features = ["applet-token", "tokio", "wgpu", "winit", "wayland"]

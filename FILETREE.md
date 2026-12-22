@@ -1,0 +1,19 @@
+# FILETREE — mesmer-glass
+- Cargo.toml — crate mesmer-glass-applet (libcosmic applet + wgpu 28.0), own workspace.
+- src/main.rs — applet entry point (cosmic::applet::run).
+- src/app.rs — panel button, popup with lens preview and controls, frame subscription while popup open.
+- src/glass.rs — liquidGL lens as an iced shader: WGSL assembly, two uniform buffers, lens primitive, pointer drag.
+- src/shaders/header.wgsl, lens_layer.wgsl, fragment.wgsl — WGSL from the iced tester (liquidGL 88f681a port).
+- data/mesmer-glass-applet.desktop — COSMIC applet desktop entry (X-CosmicApplet=true). Exec is a placeholder.
+- data/icons/mesmer-glass-symbolic.svg — panel icon.
+- LICENSE-liquidGL — upstream MIT licence.
+- build.log — cargo build output (last run exit 0).
+- evidence/run/ — standalone run logs (applet-only.log, standalone*.log).
+- evidence/review.html — evidence page for this round.
+- SESSION.md — dated stage and next steps.
+- (2026-12-22) src/app.rs now has tuned() slider helper and the drift-off default; no new files.
+- (2026-12-22) glass.rs: lens_size()/radius_for() keep the lens inside small previews. app.rs: WHEEL_SCALAR and PIXELS_PER_NOTCH.
+- tools/eidrag.c, tools/eidrag — drag injector over libei on a private bus (press, move, release, move back).
+- tools/drag-test.sh — nested cosmic-comp + client drag test (owner harness layout), optional PRE_CLICK to open the popup first.
+- tools/iced-tester-old-slider, tools/iced-tester-new-slider — tester builds before and after the slider grip fix (controls).
+- evidence/drag/ — drag test outputs (before/after crops, run.txt, comp logs).
