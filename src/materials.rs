@@ -14,6 +14,8 @@ pub const STORE_VERSION: u64 = 1;
 pub const DEFAULT_MATERIAL: &str = "liquid";
 /// Default refraction: double the first value tried (0.06), as in the iced tester.
 pub const DEFAULT_REFRACTION: f32 = 0.12;
+/// Colour fringe at the rim; the same default as the compositor (liquidGL's 0.8 is far too wide on a desktop).
+pub const DEFAULT_ABERRATION: f32 = 0.2;
 
 pub struct Material {
     pub key: &'static str,
@@ -133,6 +135,7 @@ pub fn defaults() -> Settings {
         time: 0.0,
         refraction: DEFAULT_REFRACTION,
         frost: 0.0,
+        aberration: DEFAULT_ABERRATION,
         magnify: 1.0,
         tilt_x: 0.0,
         tilt_y: 0.0,
@@ -172,6 +175,7 @@ impl Store {
         Settings {
             refraction: self.number("refraction", 0.0, 0.3, d.refraction),
             frost: self.number("frost", 0.0, 1.0, d.frost),
+            aberration: self.number("aberration", 0.0, 1.0, d.aberration),
             magnify: self.number("magnify", 0.5, 2.0, d.magnify),
             tilt_x: self.number("tilt_x", -45.0, 45.0, d.tilt_x),
             tilt_y: self.number("tilt_y", -45.0, 45.0, d.tilt_y),

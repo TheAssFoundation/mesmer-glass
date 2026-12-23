@@ -118,6 +118,7 @@ struct Lens {
     radius: f32,
     refraction: f32,
     frost: f32,
+    aberration: f32,
     magnify: f32,
     tilt: (f32, f32),
     reveal: f32,
@@ -136,7 +137,7 @@ impl Lens {
     fn floats(&self, res: (f32, f32), time: f32, scale: f32, pointing: Pointing) -> [f32; UNIFORM_FLOATS] {
         let bevel_depth = 0.03;
         let bevel_width = 0.12;
-        let aberration = 0.8;
+        let aberration = self.aberration;
         let specular = 1.0;
         let tint = [0.8_f32, 0.9, 1.0, 0.15];
         [
@@ -174,6 +175,7 @@ pub struct GlassPrimitive {
     time: f32,
     refraction: f32,
     frost: f32,
+    aberration: f32,
     magnify: f32,
     tilt_x: f32,
     tilt_y: f32,
@@ -227,6 +229,7 @@ impl shader::Primitive for GlassPrimitive {
             radius: radius_for(70.0 * scale, lens_size(460.0 * scale, 280.0 * scale, w, h)),
             refraction: self.refraction,
             frost: self.frost,
+            aberration: self.aberration,
             magnify: self.magnify,
             tilt: (self.tilt_x, self.tilt_y),
             reveal: self.reveal,
@@ -282,6 +285,8 @@ pub struct Settings {
     pub time: f32,
     pub refraction: f32,
     pub frost: f32,
+    /// Colour fringe (chromatic aberration) at the rim, 0 to 1.
+    pub aberration: f32,
     pub magnify: f32,
     pub tilt_x: f32,
     pub tilt_y: f32,
@@ -342,6 +347,7 @@ impl<Message> shader::Program<Message> for GlassProgram {
             time: s.time,
             refraction: s.refraction,
             frost: s.frost,
+            aberration: s.aberration,
             magnify: s.magnify,
             tilt_x: s.tilt_x,
             tilt_y: s.tilt_y,

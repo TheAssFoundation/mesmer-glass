@@ -5,6 +5,7 @@
 
 use crate::glass::{self, GlassProgram, Settings};
 use crate::materials::{self, CATEGORIES, Store};
+use crate::system;
 use cosmic::app::{Core, Task};
 use cosmic::iced::core::window;
 use cosmic::iced::window::Id;
@@ -35,6 +36,10 @@ pub struct App {
     tab: Tab,
     /// The category open in the material chooser.
     category: usize,
+    /// COSMIC's own frost thickness and glass opacity (the same values as in Settings > Appearance).
+    system: system::Glass,
+    /// When the applet last wrote them: older echoes from the theme are ignored while a slider moves.
+    system_written: Option<Instant>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -48,6 +53,8 @@ pub enum Message {
     Frame(Instant),
     Refraction(f32),
     Frost(f32),
+    Opacity(f32),
+    Fringe(f32),
     Magnify(f32),
     TiltX(f32),
     TiltY(f32),
@@ -111,8 +118,16 @@ impl App {
                 tuned(0.0..=0.3, s.refraction, Message::Refraction),
             ))
             .push(labelled(
-                format!("Frost {:.2}", s.frost),
-                tuned(0.0..=1.0, s.frost, Message::Frost),
+                format!("Frost {}", self.system.frost + 1),
+                tuned(0.0..=1.0, self.system.frost_unit(), Message::Frost),
+            ))
+            .push(labelled(
+                format!("Glass opacity {:.0}%", self.system.opacity * 100.0),
+                tuned(0.0..=1.0, self.system.opacity, Message::Opacity),
+            ))
+            .push(labelled(
+                format!("Colour fringe {:.2}", s.aberration),
+                tuned(0.0..=1.0, s.aberration, Message::Fringe),
             ))
             .push(labelled(
                 format!("Magnify {:.2}", s.magnify),
@@ -193,12 +208,16 @@ impl cosmic::Application for App {
 
     fn init(core: Core, _flags: Self::Flags) -> (Self, Task<Message>) {
         let store = Store::open();
+        system::drop_private_frost();
+        let system = system::Glass::read();
         let material = store.material();
         let app = App {
             core,
             popup: None,
             start: Instant::now(),
-            settings: store.settings(),
+            settings: Settings { frost: system.frost_unit(), ..store.settings() },
+            system,
+            system_written: None,
             category: materials::find(material).map_or(0, |(index, _)| index),
             material,
             store,
@@ -217,7 +236,7 @@ impl cosmic::Application for App {
         let keep = |key: &str, value: f32| self.store.set_number(key, value);
         match &message {
             Message::Refraction(v) => keep("refraction", *v),
-            Message::Frost(v) => keep("frost", *v),
+            Message::Fringe(v) => keep("aberration", *v),
             Message::Magnify(v) => keep("magnify", *v),
             Message::TiltX(v) => keep("tilt_x", *v),
             Message::TiltY(v) => keep("tilt_y", *v),
@@ -228,7 +247,21 @@ impl cosmic::Application for App {
         match message {
             Message::Frame(now) => s.time = glass::elapsed(self.start, now),
             Message::Refraction(v) => s.refraction = v,
-            Message::Frost(v) => s.frost = v,
+            Message::Frost(v) => {
+                let level = system::frost_level(v);
+                if level != self.system.frost {
+                    self.system.frost = level;
+                    s.frost = self.system.frost_unit();
+                    self.system_written = Some(Instant::now());
+                    system::set_frost(level);
+                }
+            }
+            Message::Opacity(v) => {
+                self.system.opacity = v.clamp(0.0, 1.0);
+                self.system_written = Some(Instant::now());
+                system::set_opacity(self.system.opacity);
+            }
+            Message::Fringe(v) => s.aberration = v,
             Message::Magnify(v) => s.magnify = v,
             Message::TiltX(v) => s.tilt_x = v,
             Message::TiltY(v) => s.tilt_y = v,
@@ -248,6 +281,20 @@ impl cosmic::Application for App {
             Message::Surface(action) => {
                 return cosmic::task::message(cosmic::Action::Surface(action));
             }
+        }
+        Task::none()
+    }
+
+    /// Settings (or anything else) changed the system theme: follow it, so both sets of sliders agree.
+    fn system_theme_update(
+        &mut self,
+        _keys: &[&'static str],
+        new_theme: &cosmic::cosmic_theme::Theme,
+    ) -> Task<Message> {
+        let own_echo = self.system_written.is_some_and(|at| at.elapsed() < std::time::Duration::from_millis(700));
+        if !own_echo {
+            self.system = system::Glass::of(new_theme);
+            self.settings.frost = self.system.frost_unit();
         }
         Task::none()
     }
@@ -373,6 +420,8 @@ fn trace_slider(message: &Message, start: Instant) {
     let (name, value) = match message {
         Message::Refraction(v) => ("refraction", *v),
         Message::Frost(v) => ("frost", *v),
+        Message::Opacity(v) => ("opacity", *v),
+        Message::Fringe(v) => ("aberration", *v),
         Message::Magnify(v) => ("magnify", *v),
         Message::TiltX(v) => ("tilt_x", *v),
         Message::TiltY(v) => ("tilt_y", *v),
