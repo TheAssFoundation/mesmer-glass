@@ -17,3 +17,5 @@
 - tools/drag-test.sh — nested cosmic-comp + client drag test (owner harness layout), optional PRE_CLICK to open the popup first.
 - tools/iced-tester-old-slider, tools/iced-tester-new-slider — tester builds before and after the slider grip fix (controls).
 - evidence/drag/ — drag test outputs (before/after crops, run.txt, comp logs).
+- src/materials.rs: the 48 Mineral Glass materials grouped by look, and the shared settings store (cosmic-config net.mesmerize.Glass v1)
+- evidence/chooser/: 0.2.0 chooser round: review.html, pictures, nested run logs

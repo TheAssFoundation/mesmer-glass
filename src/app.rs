@@ -4,6 +4,7 @@
 //! lens controls (refraction, frost, magnify, tilt, reveal, shadow). One lens layer.
 
 use crate::glass::{self, GlassProgram, Settings};
+use crate::materials::{self, CATEGORIES, Store};
 use cosmic::app::{Core, Task};
 use cosmic::iced::core::window;
 use cosmic::iced::window::Id;
@@ -15,10 +16,8 @@ use std::time::Instant;
 
 const ICON: &[u8] = include_bytes!("../data/icons/mesmer-glass-symbolic.svg");
 
-/// Default refraction: double the first value tried (0.06), as in the iced tester.
-const DEFAULT_REFRACTION: f32 = 0.12;
 /// Size of the live preview in the popup, in logical pixels.
-const PREVIEW_W: f32 = 320.0;
+const PREVIEW_W: f32 = 344.0;
 const PREVIEW_H: f32 = 200.0;
 
 pub const APP_ID: &str = "mesmer-glass-applet";
@@ -29,6 +28,19 @@ pub struct App {
     popup: Option<Id>,
     start: Instant,
     settings: Settings,
+    /// The shared settings (material and lens values) that the glass surfaces of the desktop read.
+    store: Store,
+    material: &'static str,
+    /// What the popup shows below the preview.
+    tab: Tab,
+    /// The category open in the material chooser.
+    category: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tab {
+    Material,
+    Lens,
 }
 
 #[derive(Clone, Debug)]
@@ -41,6 +53,9 @@ pub enum Message {
     TiltY(f32),
     Reveal(f32),
     Shadow(f32),
+    Tab(Tab),
+    Category(usize),
+    Material(&'static str),
     PopupClosed(Id),
     Surface(cosmic::surface::Action<Message>),
 }
@@ -71,9 +86,26 @@ impl App {
             .height(Length::Fixed(PREVIEW_H));
 
 
-        let list = widget::Column::new()
+        let tab = |label: &'static str, tab: Tab| {
+            widget::button::text(label)
+                .class(if self.tab == tab { theme::Button::Suggested } else { theme::Button::Standard })
+                .on_press(Message::Tab(tab))
+        };
+        let name = materials::find(self.material).map_or("", |(_, m)| m.name);
+        let head = widget::Row::new()
+            .align_y(cosmic::iced::Alignment::Center)
             .spacing(space.space_xs)
-            .push(preview)
+            .push(tab("Material", Tab::Material))
+            .push(tab("Lens", Tab::Lens))
+            .push(widget::Space::new().width(Length::Fill))
+            .push(widget::text::body(name));
+        let list = widget::Column::new().spacing(space.space_xs).push(preview).push(head);
+        if self.tab == Tab::Material {
+            let framed = widget::container(self.core.applet.popup_container(list.push(self.chooser())))
+                .padding([DRAG_MARGIN_V, DRAG_MARGIN_H]);
+            return Element::from(framed);
+        }
+        let list = list
             .push(labelled(
                 format!("Refraction {:.3}", s.refraction),
                 tuned(0.0..=0.3, s.refraction, Message::Refraction),
@@ -110,6 +142,41 @@ impl App {
     }
 }
 
+impl App {
+    /// Categories on the left, the materials of the open category on the right. A material whose shader
+    /// is not ported yet is listed but cannot be chosen.
+    fn chooser(&self) -> Element<'_, Message> {
+        let space = theme::spacing();
+        let mut categories = widget::Column::new().spacing(space.space_xxxs).width(Length::Fixed(176.0));
+        for (index, category) in CATEGORIES.iter().enumerate() {
+            categories = categories.push(
+                widget::button::text(category.name)
+                    .class(if index == self.category { theme::Button::Suggested } else { theme::Button::Text })
+                    .width(Length::Fill)
+                    .on_press(Message::Category(index)),
+            );
+        }
+        let mut list = widget::Column::new().spacing(space.space_xxxs).width(Length::Fill);
+        for material in CATEGORIES[self.category].materials {
+            let button = widget::button::text(material.name)
+                .class(if material.key == self.material {
+                    theme::Button::Suggested
+                } else {
+                    theme::Button::Text
+                })
+                .width(Length::Fill);
+            list = list.push(if material.ported { button.on_press(Message::Material(material.key)) } else { button });
+        }
+        let note = widget::text::caption("Greyed materials are not ported yet.");
+        widget::Column::new()
+            .spacing(space.space_xs)
+            .width(Length::Fixed(PREVIEW_W))
+            .push(widget::Row::new().spacing(space.space_xs).push(categories).push(list))
+            .push(note)
+            .into()
+    }
+}
+
 impl cosmic::Application for App {
     type Executor = cosmic::SingleThreadExecutor;
     type Flags = ();
@@ -125,21 +192,17 @@ impl cosmic::Application for App {
     }
 
     fn init(core: Core, _flags: Self::Flags) -> (Self, Task<Message>) {
+        let store = Store::open();
+        let material = store.material();
         let app = App {
             core,
             popup: None,
             start: Instant::now(),
-            settings: Settings {
-                time: 0.0,
-                refraction: DEFAULT_REFRACTION,
-                frost: 0.0,
-                magnify: 1.0,
-                tilt_x: 0.0,
-                tilt_y: 0.0,
-                reveal: 1.0,
-                shadow: 0.0,
-                drift: false,
-            },
+            settings: store.settings(),
+            category: materials::find(material).map_or(0, |(index, _)| index),
+            material,
+            store,
+            tab: Tab::Material,
         };
         (app, Task::none())
     }
@@ -151,6 +214,17 @@ impl cosmic::Application for App {
     fn update(&mut self, message: Message) -> Task<Message> {
         trace_slider(&message, self.start);
         let s = &mut self.settings;
+        let keep = |key: &str, value: f32| self.store.set_number(key, value);
+        match &message {
+            Message::Refraction(v) => keep("refraction", *v),
+            Message::Frost(v) => keep("frost", *v),
+            Message::Magnify(v) => keep("magnify", *v),
+            Message::TiltX(v) => keep("tilt_x", *v),
+            Message::TiltY(v) => keep("tilt_y", *v),
+            Message::Reveal(v) => keep("reveal", *v),
+            Message::Shadow(v) => keep("shadow", *v),
+            _ => {}
+        }
         match message {
             Message::Frame(now) => s.time = glass::elapsed(self.start, now),
             Message::Refraction(v) => s.refraction = v,
@@ -160,6 +234,12 @@ impl cosmic::Application for App {
             Message::TiltY(v) => s.tilt_y = v,
             Message::Reveal(v) => s.reveal = v,
             Message::Shadow(v) => s.shadow = v,
+            Message::Tab(tab) => self.tab = tab,
+            Message::Category(index) => self.category = index.min(CATEGORIES.len() - 1),
+            Message::Material(key) => {
+                self.material = materials::usable(key);
+                self.store.set_material(self.material);
+            }
             Message::PopupClosed(id) => {
                 if self.popup == Some(id) {
                     self.popup = None;

@@ -4,6 +4,7 @@
 
 mod app;
 mod glass;
+mod materials;
 
 use tracing_subscriber::EnvFilter;
 

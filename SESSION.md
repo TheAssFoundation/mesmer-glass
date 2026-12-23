@@ -26,3 +26,15 @@
 - 2026-12-22 round 5 (owner: release still sticks, grab hand cursor stays, clicking the knob releases; clip/reset gone). Candidate cosmic-comp b2e1f005 (mesmerize/implicit-pointer-grab): held buttons as a set; release goes to press target; update_focus_state keeps press target. Staged dist-local/cosmic-comp-grab-fix-8ea78f39. Harness (control 74e50392 vs candidate, matched): right 0.300, left 0.000, outside 0.300 for both. Live stuck case NOT reproduced by harness, so the candidate is unproven against it. Applet trace build installed at ~/.local/bin/mesmer-glass-applet 5878e8c6. Not installed system-wide. Evidence evidence/review.html.
 
 - 2026-12-22 round 6 (owner: the warning comes from how the applet is opened). Found: the live applet is panel-hosted (cosmic-panel spawns it with WAYLAND_SOCKET); the harness ran it standalone, which is why the harness never showed 'surface missing from known popups'. Harness now takes PANEL_CONF (tools/drag-test.sh) to run cosmic-panel with a copy of the owner's panel config. Probe (evidence/panel-probe/112857) renders the panel. Click at 982,768 opened the SOUND popup instead of Mesmer Glass, so the click target is not calibrated yet. Config copy removed afterwards.
+
+## 2026-12-23 — 0.2.0: material chooser and shared settings (owner's first-task list, item 5, part 1)
+- Owner chose: group by look; unported materials listed but greyed; LiquidGL is the only live material and the default.
+- src/materials.rs: 48 materials in 7 look groups (pumice in Frosted & milky), store = cosmic-config net.mesmerize.Glass v1
+  (material, refraction, frost, magnify, tilt_x, tilt_y, reveal, shadow), 4 unit tests. app.rs: Material / Lens tabs.
+- Installed to ~/.local/bin/mesmer-glass-applet (atomic replace); the panel runs 0.1.0 until the next login.
+- Nested test via cosmic-hdr nested-settings-test.sh NESTED_HOST=winit: the window is on the live desktop and the owner's
+  real pointer can reach it, so click choreography there is not trustworthy; pictures labelled by content.
+- NOT done: compositor glass (blur_effect.rs in cosmic-comp), eww widgets and the Mesmerize cursor reading the store.
+  Next: compositor reads net.mesmerize.Glass and applies the LiquidGL lens to its glass surfaces; then eww; then cursor
+  (only for the Mineral Glass default cursor).
+- Evidence: evidence/chooser/review.html.
