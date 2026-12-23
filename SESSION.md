@@ -38,3 +38,14 @@
   Next: compositor reads net.mesmerize.Glass and applies the LiquidGL lens to its glass surfaces; then eww; then cursor
   (only for the Mineral Glass default cursor).
 - Evidence: evidence/chooser/review.html.
+
+## 2026-12-23 — 0.2.1: Frost and Glass opacity are COSMIC's own; Colour fringe
+- Owner: our Frost did nothing while COSMIC's frost works; tie them so one moves the other, and add COSMIC's glass
+  opacity to the applet the same way.
+- src/system.rs: reads/writes theme keys frosted (14 levels) and alpha_map (opacity by the rule Settings uses) of the
+  dark and light theme and their builders; rebuilds both themes 180 ms after the last change; app.rs follows theme
+  changes made elsewhere (system_theme_update; own echoes ignored for 700 ms). The old private store key frost is
+  deleted at start. Colour fringe slider (store key aberration, default 0.2).
+- 7 tests pass (one against a private XDG_CONFIG_HOME). Nested picture evidence/system-sliders/sheet.png shows the
+  sliders; moving them was not driven there. Installed to ~/.local/bin/mesmer-glass-applet; runs from the next login.
+- NOT done: Shadow has no effect outside the preview (compositor has no glass shadow yet).

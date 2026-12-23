@@ -18,4 +18,5 @@
 - tools/iced-tester-old-slider, tools/iced-tester-new-slider — tester builds before and after the slider grip fix (controls).
 - evidence/drag/ — drag test outputs (before/after crops, run.txt, comp logs).
 - src/materials.rs: the 48 Mineral Glass materials grouped by look, and the shared settings store (cosmic-config net.mesmerize.Glass v1)
+- src/system.rs: Frost and Glass opacity as COSMIC keeps them (theme keys frosted and alpha_map, dark and light, with their builders); rebuilds both themes after a change
 - evidence/chooser/: 0.2.0 chooser round: review.html, pictures, nested run logs

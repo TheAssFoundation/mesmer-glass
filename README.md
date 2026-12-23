@@ -1,10 +1,18 @@
 # Mesmer Glass
 
-**Version 0.1.0**
+**Version 0.2.1**
 
-A COSMIC panel applet: a liquid-glass lens for the panel and applet menus. It is a port of
+A COSMIC panel applet that sets the glass of the Mesmerize desktop. Its preview is a port of
 [liquidGL](https://github.com/naughtyduk/liquidGL) (MIT, © naughtyduk) to a libcosmic applet
 with wgpu.
+
+- **Material**: the 48 materials of Mineral Glass in seven groups by look. Only LiquidGL is ported so far;
+  the others are listed, greyed.
+- **Lens**: refraction, colour fringe, magnify, tilt, reveal and shadow are kept in the shared store
+  `net.mesmerize.Glass` (cosmic-config, version 1), which the Mesmerize compositor reads.
+- **Frost** and **Glass opacity** are COSMIC's own values, the same ones as in Settings → Appearance
+  (`frosted` and `alpha_map` of the dark and the light theme). The applet and Settings move each other;
+  there is no second copy.
 
 ## Build
 
