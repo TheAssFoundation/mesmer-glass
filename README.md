@@ -1,10 +1,10 @@
 # Mesmer Glass
 
-**Version 0.2.1**
+**Version 0.2.2**
 
-A COSMIC panel applet that sets the glass of the Mesmerize desktop. Its preview is a port of
-[liquidGL](https://github.com/naughtyduk/liquidGL) (MIT, © naughtyduk) to a libcosmic applet
-with wgpu.
+A COSMIC panel applet that sets the glass of the Mesmerize desktop. The Mesmerize compositor draws the
+glass, so every change shows on the desktop itself. (The test preview of 0.1 to 0.2.1, a wgpu port of
+[liquidGL](https://github.com/naughtyduk/liquidGL), was removed in 0.2.2; it is in the Git history.)
 
 - **Material**: the 48 materials of Mineral Glass in seven groups by look. Only LiquidGL is ported so far;
   the others are listed, greyed.
@@ -32,7 +32,7 @@ Add `mesmer-glass` to the COSMIC panel's applet list (Settings → Panel → App
 
 ## Credits
 
-- liquidGL by naughtyduk (MIT); the shader approach is ported from it.
+- liquidGL by naughtyduk (MIT): the LiquidGL look and its parameters come from it.
 - libcosmic and COSMIC by System76 and contributors (MPL-2.0 / GPL-3.0, see upstream).
 
 ## Licence

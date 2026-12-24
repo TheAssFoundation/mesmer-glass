@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-//! Mesmer Glass, a COSMIC panel applet: a liquidGL-style glass lens (naughtyduk/liquidGL 88f681a, MIT).
+//! Mesmer Glass, a COSMIC panel applet: the settings of the glass that the Mesmerize compositor draws.
 
 mod app;
-mod glass;
 mod materials;
 mod system;
 

@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: MIT
 
-//! Mesmer Glass: a COSMIC panel applet. The panel button opens a popup with a live liquidGL lens preview and the
-//! lens controls (refraction, frost, magnify, tilt, reveal, shadow). One lens layer.
+//! Mesmer Glass: a COSMIC panel applet. The panel button opens a popup with the material chooser and the
+//! lens controls (refraction, frost, magnify, tilt, reveal, shadow). The compositor draws the glass.
 
-use crate::glass::{self, GlassProgram, Settings};
-use crate::materials::{self, CATEGORIES, Store};
+use crate::materials::{self, CATEGORIES, Settings, Store};
 use crate::system;
 use cosmic::app::{Core, Task};
 use cosmic::iced::core::window;
 use cosmic::iced::window::Id;
-use cosmic::iced::{Length, Rectangle, Subscription};
+use cosmic::iced::{Length, Rectangle};
 use cosmic::surface::action::{app_popup, destroy_popup};
 use cosmic::widget::{self, slider};
 use cosmic::{Element, theme};
@@ -17,9 +16,8 @@ use std::time::Instant;
 
 const ICON: &[u8] = include_bytes!("../data/icons/mesmer-glass-symbolic.svg");
 
-/// Size of the live preview in the popup, in logical pixels.
-const PREVIEW_W: f32 = 344.0;
-const PREVIEW_H: f32 = 200.0;
+/// Width of the popup's content, in logical pixels.
+const CONTENT_W: f32 = 344.0;
 
 pub const APP_ID: &str = "mesmer-glass-applet";
 const TOOLTIP: &str = "Mesmer Glass";
@@ -32,7 +30,7 @@ pub struct App {
     /// The shared settings (material and lens values) that the glass surfaces of the desktop read.
     store: Store,
     material: &'static str,
-    /// What the popup shows below the preview.
+    /// What the popup shows.
     tab: Tab,
     /// The category open in the material chooser.
     category: usize,
@@ -50,7 +48,6 @@ pub enum Tab {
 
 #[derive(Clone, Debug)]
 pub enum Message {
-    Frame(Instant),
     Refraction(f32),
     Frost(f32),
     Opacity(f32),
@@ -88,11 +85,6 @@ impl App {
     fn popup_content(&self) -> Element<'_, Message> {
         let space = theme::spacing();
         let s = self.settings;
-        let preview = cosmic::iced::widget::shader(GlassProgram { settings: s })
-            .width(Length::Fixed(PREVIEW_W))
-            .height(Length::Fixed(PREVIEW_H));
-
-
         let tab = |label: &'static str, tab: Tab| {
             widget::button::text(label)
                 .class(if self.tab == tab { theme::Button::Suggested } else { theme::Button::Standard })
@@ -106,7 +98,11 @@ impl App {
             .push(tab("Lens", Tab::Lens))
             .push(widget::Space::new().width(Length::Fill))
             .push(widget::text::body(name));
-        let list = widget::Column::new().spacing(space.space_xs).push(preview).push(head);
+        let list = widget::Column::new()
+            .spacing(space.space_xs)
+            .padding(space.space_s)
+            .width(Length::Fixed(CONTENT_W + 2.0 * f32::from(space.space_s)))
+            .push(head);
         if self.tab == Tab::Material {
             let framed = widget::container(self.core.applet.popup_container(list.push(self.chooser())))
                 .padding([DRAG_MARGIN_V, DRAG_MARGIN_H]);
@@ -185,7 +181,7 @@ impl App {
         let note = widget::text::caption("Greyed materials are not ported yet.");
         widget::Column::new()
             .spacing(space.space_xs)
-            .width(Length::Fixed(PREVIEW_W))
+            .width(Length::Fixed(CONTENT_W))
             .push(widget::Row::new().spacing(space.space_xs).push(categories).push(list))
             .push(note)
             .into()
@@ -245,7 +241,6 @@ impl cosmic::Application for App {
             _ => {}
         }
         match message {
-            Message::Frame(now) => s.time = glass::elapsed(self.start, now),
             Message::Refraction(v) => s.refraction = v,
             Message::Frost(v) => {
                 let level = system::frost_level(v);
@@ -343,15 +338,6 @@ impl cosmic::Application for App {
             Message::Surface,
             None,
         ))
-    }
-
-    fn subscription(&self) -> Subscription<Message> {
-        // Animate only while the popup is open; the panel button needs no frames.
-        if self.popup.is_some() && self.settings.drift {
-            cosmic::iced::window::frames().map(|(_, now)| Message::Frame(now))
-        } else {
-            Subscription::none()
-        }
     }
 
     fn style(&self) -> Option<cosmic::iced::theme::Style> {

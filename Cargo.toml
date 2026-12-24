@@ -1,9 +1,9 @@
 [package]
 name = "mesmer-glass-applet"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 license = "MIT"
-description = "COSMIC panel applet: liquidGL-style glass lens (port of naughtyduk/liquidGL 88f681a, MIT)"
+description = "COSMIC panel applet: settings of the Mesmerize glass"
 publish = false
 repository = "https://github.com/TheAssFoundation/mesmer-glass"
 
@@ -12,7 +12,6 @@ repository = "https://github.com/TheAssFoundation/mesmer-glass"
 [dependencies]
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-wgpu = "28.0"
 
 [dependencies.libcosmic]
 git = "https://github.com/pop-os/libcosmic"

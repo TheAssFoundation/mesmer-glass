@@ -49,3 +49,9 @@
 - 7 tests pass (one against a private XDG_CONFIG_HOME). Nested picture evidence/system-sliders/sheet.png shows the
   sliders; moving them was not driven there. Installed to ~/.local/bin/mesmer-glass-applet; runs from the next login.
 - NOT done: Shadow has no effect outside the preview (compositor has no glass shadow yet).
+
+## 2026-12-24 — 0.2.2: preview pane removed (owner: it was for testing)
+- Popup = tabs + controls, with padding. src/glass.rs, src/shaders and the wgpu dependency removed (last in 411b8b3);
+  no frame subscription any more. 7 tests pass. Nested pictures: Mesmerize dist-local/glass-round5/applet/.
+- Installed to ~/.local/bin/mesmer-glass-applet; the panel uses it from the next login. Committed locally, not pushed.
+- Shadow now reaches windows too (compositor mz16, Mesmerize repo).

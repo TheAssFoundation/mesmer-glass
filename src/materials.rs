@@ -6,7 +6,6 @@
 //! `~/.config/cosmic/net.mesmerize.Glass/v1/`): one small file per key, so the compositor, widgets and
 //! the cursor can read and watch the same values the applet writes.
 
-use crate::glass::Settings;
 use cosmic::cosmic_config::{Config, ConfigGet, ConfigSet};
 
 pub const STORE_ID: &str = "net.mesmerize.Glass";
@@ -16,6 +15,20 @@ pub const DEFAULT_MATERIAL: &str = "liquid";
 pub const DEFAULT_REFRACTION: f32 = 0.12;
 /// Colour fringe at the rim; the same default as the compositor (liquidGL's 0.8 is far too wide on a desktop).
 pub const DEFAULT_ABERRATION: f32 = 0.2;
+
+/// The lens settings, as the popup sets them.
+#[derive(Debug, Clone, Copy)]
+pub struct Settings {
+    pub refraction: f32,
+    pub frost: f32,
+    /// Colour fringe (chromatic aberration) at the rim, 0 to 1.
+    pub aberration: f32,
+    pub magnify: f32,
+    pub tilt_x: f32,
+    pub tilt_y: f32,
+    pub reveal: f32,
+    pub shadow: f32,
+}
 
 pub struct Material {
     pub key: &'static str,
@@ -132,7 +145,6 @@ pub fn usable(key: &str) -> &'static str {
 
 pub fn defaults() -> Settings {
     Settings {
-        time: 0.0,
         refraction: DEFAULT_REFRACTION,
         frost: 0.0,
         aberration: DEFAULT_ABERRATION,
@@ -141,7 +153,6 @@ pub fn defaults() -> Settings {
         tilt_y: 0.0,
         reveal: 1.0,
         shadow: 0.0,
-        drift: false,
     }
 }
 
@@ -181,7 +192,6 @@ impl Store {
             tilt_y: self.number("tilt_y", -45.0, 45.0, d.tilt_y),
             reveal: self.number("reveal", 0.0, 1.0, d.reveal),
             shadow: self.number("shadow", 0.0, 1.0, d.shadow),
-            ..d
         }
     }
 
