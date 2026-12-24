@@ -140,6 +140,11 @@ pub fn find(key: &str) -> Option<(usize, &'static Material)> {
     })
 }
 
+/// The stone whose flash can travel by itself.
+pub fn has_sweep(key: &str) -> bool {
+    key == "labradorite"
+}
+
 /// A stored material that is unknown or not ported yet falls back to the default.
 pub fn usable(key: &str) -> &'static str {
     match find(key) {
@@ -184,6 +189,19 @@ impl Store {
     pub fn material(&self) -> &'static str {
         let stored = self.0.as_ref().and_then(|config| config.get::<String>("material").ok());
         usable(stored.as_deref().unwrap_or(DEFAULT_MATERIAL))
+    }
+
+    /// Whether labradorite's sweep plays; the compositor's default is the same.
+    pub fn sweep(&self) -> bool {
+        self.0.as_ref().and_then(|config| config.get::<bool>("sweep").ok()).unwrap_or(true)
+    }
+
+    pub fn set_sweep(&self, on: bool) {
+        if let Some(config) = &self.0
+            && let Err(why) = config.set("sweep", on)
+        {
+            tracing::warn!("glass sweep not saved: {why}");
+        }
     }
 
     pub fn settings(&self) -> Settings {
@@ -253,6 +271,12 @@ mod tests {
         assert_eq!(usable("slime"), "liquid");
         assert_eq!(usable("no-such"), "liquid");
         assert_eq!(usable("liquid"), "liquid");
+    }
+
+    #[test]
+    fn the_sweep_belongs_to_a_listed_material() {
+        assert!(has_sweep(find("labradorite").unwrap().1.key));
+        assert!(!has_sweep(DEFAULT_MATERIAL));
     }
 
     #[test]

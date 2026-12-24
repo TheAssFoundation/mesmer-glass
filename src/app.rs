@@ -36,6 +36,8 @@ pub struct App {
     /// The shared settings (material and lens values) that the glass surfaces of the desktop read.
     store: Store,
     material: &'static str,
+    /// Labradorite's flash travels by itself.
+    sweep: bool,
     /// What the popup shows.
     tab: Tab,
     /// The category open in the material chooser.
@@ -66,6 +68,7 @@ pub enum Message {
     Tab(Tab),
     Category(usize),
     Material(&'static str),
+    Sweep(bool),
     PopupClosed(Id),
     Surface(cosmic::surface::Action<Message>),
 }
@@ -189,6 +192,9 @@ impl App {
             .spacing(space.space_xs)
             .width(Length::Fixed(CONTENT_W))
             .push(widget::Row::new().spacing(space.space_xs).push(categories).push(list))
+            .push_maybe(materials::has_sweep(self.material).then(|| {
+                widget::settings::item("Play sweep", widget::toggler(self.sweep).on_toggle(Message::Sweep))
+            }))
             .push(note)
             .into()
     }
@@ -222,6 +228,7 @@ impl cosmic::Application for App {
             system_written: None,
             category: materials::find(material).map_or(0, |(index, _)| index),
             material,
+            sweep: store.sweep(),
             store,
             tab: Tab::Material,
         };
@@ -273,6 +280,10 @@ impl cosmic::Application for App {
             Message::Material(key) => {
                 self.material = materials::usable(key);
                 self.store.set_material(self.material);
+            }
+            Message::Sweep(on) => {
+                self.sweep = on;
+                self.store.set_sweep(on);
             }
             Message::PopupClosed(id) => {
                 if self.popup == Some(id) {
