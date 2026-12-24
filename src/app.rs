@@ -17,7 +17,13 @@ use std::time::Instant;
 const ICON: &[u8] = include_bytes!("../data/icons/mesmer-glass-symbolic.svg");
 
 /// Width of the popup's content, in logical pixels.
-const CONTENT_W: f32 = 344.0;
+const CONTENT_W: f32 = 376.0;
+
+/// COSMIC's applet popups are 360 px wide, too narrow for two columns of names.
+fn popup_limits() -> cosmic::iced::Limits {
+    let width = CONTENT_W + 32.0;
+    cosmic::iced::Limits::NONE.min_height(1.0).min_width(width).max_width(width).max_height(1000.0)
+}
 
 pub const APP_ID: &str = "mesmer-glass-applet";
 const TOOLTIP: &str = "Mesmer Glass";
@@ -104,7 +110,7 @@ impl App {
             .width(Length::Fixed(CONTENT_W + 2.0 * f32::from(space.space_s)))
             .push(head);
         if self.tab == Tab::Material {
-            let framed = widget::container(self.core.applet.popup_container(list.push(self.chooser())))
+            let framed = widget::container(self.core.applet.popup_container(list.push(self.chooser())).limits(popup_limits()))
                 .padding([DRAG_MARGIN_V, DRAG_MARGIN_H]);
             return Element::from(framed);
         }
@@ -147,7 +153,7 @@ impl App {
             ));
 
         // Transparent margin: the drag stays inside the popup's surface when the pointer leaves the visible panel.
-        let framed = widget::container(self.core.applet.popup_container(list))
+        let framed = widget::container(self.core.applet.popup_container(list).limits(popup_limits()))
             .padding([DRAG_MARGIN_V, DRAG_MARGIN_H]);
         Element::from(framed)
     }
@@ -162,7 +168,7 @@ impl App {
         for (index, category) in CATEGORIES.iter().enumerate() {
             categories = categories.push(
                 widget::button::text(category.name)
-                    .class(if index == self.category { theme::Button::Suggested } else { theme::Button::Text })
+                    .class(if index == self.category { theme::Button::Suggested } else { theme::Button::MenuItem })
                     .width(Length::Fill)
                     .on_press(Message::Category(index)),
             );
@@ -173,12 +179,12 @@ impl App {
                 .class(if material.key == self.material {
                     theme::Button::Suggested
                 } else {
-                    theme::Button::Text
+                    theme::Button::MenuItem
                 })
                 .width(Length::Fill);
             list = list.push(if material.ported { button.on_press(Message::Material(material.key)) } else { button });
         }
-        let note = widget::text::caption("Greyed materials are not ported yet.");
+        let note = widget::text::caption("The animated materials are not ported yet.");
         widget::Column::new()
             .spacing(space.space_xs)
             .width(Length::Fixed(CONTENT_W))

@@ -55,3 +55,7 @@
   no frame subscription any more. 7 tests pass. Nested pictures: Mesmerize dist-local/glass-round5/applet/.
 - Installed to ~/.local/bin/mesmer-glass-applet; the panel uses it from the next login. Committed locally, not pushed.
 - Shadow now reaches windows too (compositor mz16, Mesmerize repo).
+
+## 2026-12-24 — 0.3.0: 44 materials can be chosen
+- All but Slime, Riptide and Retro are live (compositor mz17). Popup 408 px wide, names in the text colour. 7 tests pass; clicks
+  checked in a nested session (Mesmerize dist-local/glass-materials/ap-sheet.png). Installed; the panel uses it from the next login. Not pushed.

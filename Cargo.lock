@@ -3210,7 +3210,7 @@ dependencies = [
 
 [[package]]
 name = "mesmer-glass-applet"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "libcosmic",
  "tracing",

@@ -43,6 +43,11 @@ pub struct Category {
 }
 
 const fn m(key: &'static str, name: &'static str) -> Material {
+    Material { key, name, ported: true }
+}
+
+/// Listed, greyed: the compositor does not draw it yet.
+const fn later(key: &'static str, name: &'static str) -> Material {
     Material { key, name, ported: false }
 }
 
@@ -51,7 +56,7 @@ pub const CATEGORIES: &[Category] = &[
     Category {
         name: "Clear glass",
         materials: &[
-            Material { key: "liquid", name: "LiquidGL", ported: true },
+            m("liquid", "LiquidGL"),
             m("acrylic", "AcrylicGL"),
             m("quartz", "QuartzGL"),
             m("diamond", "DiamondGL"),
@@ -125,7 +130,7 @@ pub const CATEGORIES: &[Category] = &[
     },
     Category {
         name: "Animated",
-        materials: &[m("slime", "SlimeGL"), m("riptide", "RiptideGL"), m("retro", "RetroGL")],
+        materials: &[later("slime", "SlimeGL"), later("riptide", "RiptideGL"), later("retro", "RetroGL")],
     },
 ];
 
@@ -240,11 +245,12 @@ mod tests {
     }
 
     #[test]
-    fn only_liquid_is_live_and_it_is_the_default() {
-        let live: Vec<_> =
-            CATEGORIES.iter().flat_map(|c| c.materials.iter()).filter(|m| m.ported).map(|m| m.key).collect();
-        assert_eq!(live, ["liquid"]);
-        assert_eq!(usable("pumice"), "liquid");
+    fn all_but_the_animated_ones_are_live_and_liquid_is_the_default() {
+        let greyed: Vec<_> =
+            CATEGORIES.iter().flat_map(|c| c.materials.iter()).filter(|m| !m.ported).map(|m| m.key).collect();
+        assert_eq!(greyed, ["slime", "riptide", "retro"]);
+        assert_eq!(usable("pumice"), "pumice");
+        assert_eq!(usable("slime"), "liquid");
         assert_eq!(usable("no-such"), "liquid");
         assert_eq!(usable("liquid"), "liquid");
     }

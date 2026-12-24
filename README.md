@@ -1,13 +1,13 @@
 # Mesmer Glass
 
-**Version 0.2.2**
+**Version 0.3.0**
 
 A COSMIC panel applet that sets the glass of the Mesmerize desktop. The Mesmerize compositor draws the
 glass, so every change shows on the desktop itself. (The test preview of 0.1 to 0.2.1, a wgpu port of
 [liquidGL](https://github.com/naughtyduk/liquidGL), was removed in 0.2.2; it is in the Git history.)
 
-- **Material**: the 48 materials of Mineral Glass in seven groups by look. Only LiquidGL is ported so far;
-  the others are listed, greyed.
+- **Material**: the 48 materials of Mineral Glass in seven groups by look. A click changes the glass
+  at once. The three animated ones (Slime, Riptide, Retro) are not ported yet and are greyed.
 - **Lens**: refraction, colour fringe, magnify, tilt, reveal and shadow are kept in the shared store
   `net.mesmerize.Glass` (cosmic-config, version 1), which the Mesmerize compositor reads.
 - **Frost** and **Glass opacity** are COSMIC's own values, the same ones as in Settings → Appearance
