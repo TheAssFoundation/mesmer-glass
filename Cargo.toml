@@ -1,6 +1,6 @@
 [package]
 name = "mesmer-glass-applet"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 license = "MIT"
 description = "COSMIC panel applet: settings of the Mesmerize glass"
@@ -10,6 +10,7 @@ repository = "https://github.com/TheAssFoundation/mesmer-glass"
 [workspace]
 
 [dependencies]
+libc = "0.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 

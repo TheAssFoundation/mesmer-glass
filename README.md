@@ -1,6 +1,6 @@
 # Mesmer Glass
 
-**Version 0.4.0**
+**Version 0.4.1**
 
 A COSMIC panel applet that sets the glass of the Mesmerize desktop. The Mesmerize compositor draws the
 glass, so every change shows on the desktop itself. (The test preview of 0.1 to 0.2.1, a wgpu port of

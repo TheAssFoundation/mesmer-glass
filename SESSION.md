@@ -78,3 +78,6 @@
 - Tests 10/10; nested with the real panel: notches 5 -> 6 -> 8 -> 7, trackpad 9, three back 6. Evidence:
   Documents/Mesmerize/dist-local/lens-shape/review.html.
 - Next: owner looks at it on the real screen.
+
+## 2026-12-25
+- 0.4.1: leaves quietly when the panel is gone (no core dump at logout). Tests 10/10, installed to ~/.local/bin, active after the next login. Not run in the nested logout test (that session did not show it).
