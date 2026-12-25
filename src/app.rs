@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 //! Mesmer Glass: a COSMIC panel applet. The panel button opens a popup with the material chooser and the
-//! lens controls (refraction, frost, tilt, reveal, shadow). The compositor draws the glass.
+//! lens controls (refraction, magnify, frost, tilt, reveal, shadow). The compositor draws the glass.
 
 use crate::materials::{self, CATEGORIES, MAX_REFRACTION, Settings, Store};
 use crate::system;
@@ -66,6 +66,7 @@ pub enum Message {
     FrostWheel(f32),
     Opacity(f32),
     Fringe(f32),
+    Magnify(f32),
     TiltX(f32),
     TiltY(f32),
     Reveal(f32),
@@ -126,6 +127,10 @@ impl App {
             .push(labelled(
                 format!("Refraction {:.3}", s.refraction),
                 tuned(0.0..=MAX_REFRACTION, s.refraction, Message::Refraction),
+            ))
+            .push(labelled(
+                format!("Magnify {:.2}", s.magnify),
+                tuned(0.5..=2.0, s.magnify, Message::Magnify),
             ))
             .push(labelled(
                 format!("Frost {}", self.system.frost + 1),
@@ -249,6 +254,7 @@ impl cosmic::Application for App {
         match &message {
             Message::Refraction(v) => keep("refraction", *v),
             Message::Fringe(v) => keep("aberration", *v),
+            Message::Magnify(v) => keep("magnify", *v),
             Message::TiltX(v) => keep("tilt_x", *v),
             Message::TiltY(v) => keep("tilt_y", *v),
             Message::Reveal(v) => keep("reveal", *v),
@@ -279,6 +285,7 @@ impl cosmic::Application for App {
                 system::set_opacity(self.system.opacity);
             }
             Message::Fringe(v) => s.aberration = v,
+            Message::Magnify(v) => s.magnify = v,
             Message::TiltX(v) => s.tilt_x = v,
             Message::TiltY(v) => s.tilt_y = v,
             Message::Reveal(v) => s.reveal = v,
@@ -441,6 +448,7 @@ fn trace_slider(message: &Message, start: Instant) {
         Message::Frost(v) => ("frost", *v),
         Message::Opacity(v) => ("opacity", *v),
         Message::Fringe(v) => ("aberration", *v),
+        Message::Magnify(v) => ("magnify", *v),
         Message::TiltX(v) => ("tilt_x", *v),
         Message::TiltY(v) => ("tilt_y", *v),
         Message::Reveal(v) => ("reveal", *v),

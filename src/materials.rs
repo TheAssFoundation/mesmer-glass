@@ -25,6 +25,8 @@ pub struct Settings {
     pub frost: f32,
     /// Colour fringe (chromatic aberration) at the rim, 0 to 1.
     pub aberration: f32,
+    /// How much the inside of a window enlarges what is behind it, 0.5 to 2.
+    pub magnify: f32,
     pub tilt_x: f32,
     pub tilt_y: f32,
     pub reveal: f32,
@@ -159,6 +161,7 @@ pub fn defaults() -> Settings {
         refraction: DEFAULT_REFRACTION,
         frost: 0.0,
         aberration: DEFAULT_ABERRATION,
+        magnify: 2.0,
         tilt_x: 0.0,
         tilt_y: 0.0,
         reveal: 1.0,
@@ -210,6 +213,7 @@ impl Store {
             refraction: self.number("refraction", 0.0, MAX_REFRACTION, d.refraction),
             frost: self.number("frost", 0.0, 1.0, d.frost),
             aberration: self.number("aberration", 0.0, 1.0, d.aberration),
+            magnify: self.number("magnify", 0.5, 2.0, d.magnify),
             tilt_x: self.number("tilt_x", -45.0, 45.0, d.tilt_x),
             tilt_y: self.number("tilt_y", -45.0, 45.0, d.tilt_y),
             reveal: self.number("reveal", 0.0, 1.0, d.reveal),

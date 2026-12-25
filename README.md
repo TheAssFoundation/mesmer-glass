@@ -1,6 +1,6 @@
 # Mesmer Glass
 
-**Version 0.4.1**
+**Version 0.5.0**
 
 A COSMIC panel applet that sets the glass of the Mesmerize desktop. The Mesmerize compositor draws the
 glass, so every change shows on the desktop itself. (The test preview of 0.1 to 0.2.1, a wgpu port of
@@ -9,9 +9,10 @@ glass, so every change shows on the desktop itself. (The test preview of 0.1 to 
 - **Material**: the 48 materials of Mineral Glass in seven groups by look. A click changes the glass
   at once. The three animated ones (Slime, Riptide, Retro) are not ported yet and are greyed.
   With LabradoriteGL chosen, "Play sweep" lets its flash travel by itself (store key `sweep`, on by default).
-- **Lens**: refraction (up to 0.300), colour fringe, tilt, reveal and shadow are kept in the shared store
+- **Lens**: refraction (up to 0.300), magnify (0.5 to 2), colour fringe, tilt, reveal and shadow are kept in the shared store
   `net.mesmerize.Glass` (cosmic-config, version 1), which the Mesmerize compositor reads.
-  Magnification is always 2 and follows the outline of the window (compositor mz24 or later).
+  Magnify needs compositor mz28 or later (mz24 to mz27 always enlarge twice). Solid stones (granite, basalt,
+  malachite and the like) let nothing through, so refraction and magnify do not show on them.
 - **Frost** and **Glass opacity** are COSMIC's own values, the same ones as in Settings → Appearance
   (`frosted` and `alpha_map` of the dark and the light theme). The applet and Settings move each other;
   there is no second copy.
