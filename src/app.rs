@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 //! Mesmer Glass: a COSMIC panel applet. The panel button opens a popup with the material chooser and the
-//! lens controls (refraction, frost, magnify, tilt, reveal, shadow). The compositor draws the glass.
+//! lens controls (refraction, frost, tilt, reveal, shadow). The compositor draws the glass.
 
 use crate::materials::{self, CATEGORIES, MAX_REFRACTION, Settings, Store};
 use crate::system;
@@ -46,6 +46,10 @@ pub struct App {
     system: system::Glass,
     /// When the applet last wrote them: older echoes from the theme are ignored while a slider moves.
     system_written: Option<Instant>,
+    /// What is left of a wheel notch over the Frost slider.
+    frost_wheel: f32,
+    /// The last wheel event there, until its twin has come.
+    frost_wheel_twin: Option<(f32, Instant)>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,9 +62,10 @@ pub enum Tab {
 pub enum Message {
     Refraction(f32),
     Frost(f32),
+    /// Wheel notches over the Frost slider.
+    FrostWheel(f32),
     Opacity(f32),
     Fringe(f32),
-    Magnify(f32),
     TiltX(f32),
     TiltY(f32),
     Reveal(f32),
@@ -124,7 +129,7 @@ impl App {
             ))
             .push(labelled(
                 format!("Frost {}", self.system.frost + 1),
-                tuned(0.0..=1.0, self.system.frost_unit(), Message::Frost),
+                wheeled(0.0..=1.0, self.system.frost_unit(), Message::Frost, Message::FrostWheel),
             ))
             .push(labelled(
                 format!("Glass opacity {:.0}%", self.system.opacity * 100.0),
@@ -133,10 +138,6 @@ impl App {
             .push(labelled(
                 format!("Colour fringe {:.2}", s.aberration),
                 tuned(0.0..=1.0, s.aberration, Message::Fringe),
-            ))
-            .push(labelled(
-                format!("Magnify {:.2}", s.magnify),
-                tuned(0.5..=2.0, s.magnify, Message::Magnify),
             ))
             .push(labelled(
                 format!("Tilt X {:.0}", s.tilt_x),
@@ -226,6 +227,8 @@ impl cosmic::Application for App {
             settings: Settings { frost: system.frost_unit(), ..store.settings() },
             system,
             system_written: None,
+            frost_wheel: 0.0,
+            frost_wheel_twin: None,
             category: materials::find(material).map_or(0, |(index, _)| index),
             material,
             sweep: store.sweep(),
@@ -246,7 +249,6 @@ impl cosmic::Application for App {
         match &message {
             Message::Refraction(v) => keep("refraction", *v),
             Message::Fringe(v) => keep("aberration", *v),
-            Message::Magnify(v) => keep("magnify", *v),
             Message::TiltX(v) => keep("tilt_x", *v),
             Message::TiltY(v) => keep("tilt_y", *v),
             Message::Reveal(v) => keep("reveal", *v),
@@ -255,8 +257,15 @@ impl cosmic::Application for App {
         }
         match message {
             Message::Refraction(v) => s.refraction = v,
-            Message::Frost(v) => {
-                let level = system::frost_level(v);
+            Message::FrostWheel(notches) if system::is_twin(notches, Instant::now(), &mut self.frost_wheel_twin) => {}
+            Message::Frost(_) | Message::FrostWheel(_) => {
+                let to = match message {
+                    // wheel up lowers the value here too
+                    Message::FrostWheel(notches) => self.system.frost_after(-notches, &mut self.frost_wheel),
+                    Message::Frost(to) => to,
+                    _ => return Task::none(),
+                };
+                let level = system::frost_level(to);
                 if level != self.system.frost {
                     self.system.frost = level;
                     s.frost = self.system.frost_unit();
@@ -270,7 +279,6 @@ impl cosmic::Application for App {
                 system::set_opacity(self.system.opacity);
             }
             Message::Fringe(v) => s.aberration = v,
-            Message::Magnify(v) => s.magnify = v,
             Message::TiltX(v) => s.tilt_x = v,
             Message::TiltY(v) => s.tilt_y = v,
             Message::Reveal(v) => s.reveal = v,
@@ -378,19 +386,27 @@ fn tuned<'a>(
     on_change: fn(f32) -> Message,
 ) -> Element<'a, Message> {
     let (lo, hi) = (*range.start(), *range.end());
-    let step = (hi - lo) / 400.0;
     let per_notch = (hi - lo) / WHEEL_NOTCHES_PER_RANGE;
     let value = value.clamp(lo, hi);
-    let bar = slider(range, value, on_change).step(step);
+    // Wheel up lowers the value (owner's choice: the direction was backwards).
+    wheeled(range, value, on_change, move |notches| on_change((value - notches * per_notch).clamp(lo, hi)))
+}
+
+/// A slider whose wheel does what `on_wheel` makes of the notches; trackpad pixels count as parts of one.
+fn wheeled<'a>(
+    range: std::ops::RangeInclusive<f32>,
+    value: f32,
+    on_change: fn(f32) -> Message,
+    on_wheel: impl Fn(f32) -> Message + 'a,
+) -> Element<'a, Message> {
+    let (lo, hi) = (*range.start(), *range.end());
+    let bar = slider(range, value.clamp(lo, hi), on_change).step((hi - lo) / 400.0);
     cosmic::iced::widget::mouse_area(bar)
         .on_scroll(move |delta: cosmic::iced::mouse::ScrollDelta| {
-            // Wheel up lowers the value (owner's choice: the direction was backwards); trackpad pixels count as notches.
-            let notches = match delta {
+            on_wheel(match delta {
                 cosmic::iced::mouse::ScrollDelta::Lines { y, .. } => y,
                 cosmic::iced::mouse::ScrollDelta::Pixels { y, .. } => y / PIXELS_PER_NOTCH,
-            };
-            let next = (value - notches * per_notch).clamp(lo, hi);
-            on_change(next)
+            })
         })
         .into()
 }
@@ -425,7 +441,6 @@ fn trace_slider(message: &Message, start: Instant) {
         Message::Frost(v) => ("frost", *v),
         Message::Opacity(v) => ("opacity", *v),
         Message::Fringe(v) => ("aberration", *v),
-        Message::Magnify(v) => ("magnify", *v),
         Message::TiltX(v) => ("tilt_x", *v),
         Message::TiltY(v) => ("tilt_y", *v),
         Message::Reveal(v) => ("reveal", *v),

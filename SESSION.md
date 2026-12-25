@@ -68,3 +68,13 @@
 ## 2026-12-24 — 0.3.2: Refraction ends at 0.200
 - Owner: above 0.200 the frame is clipped and titles and edges distort; below it is right. Slider and stored value stop there, as in
   the compositor (mz20). 8 tests pass. Installed; used from the next login. Not pushed.
+
+## 2026-12-25 — 0.4.0: no Magnify slider, refraction to 0.300, the wheel works on Frost
+- Owner: magnification fixed at 2, slider gone; refraction back to 0.300 now that the compositor's lens follows the window (mz24).
+- Frost did not react to the wheel: a notch was 1/100 of the range, Frost has 14 levels, so it rounded back. Now one notch = one
+  level; parts of a notch (fine wheels, trackpads) add up (system.rs frost_after).
+- Found: every wheel event reaches an applet twice (winit and libcosmic each have a wl_pointer). is_twin() counts the pair once.
+  Other sliders set the same value twice, so it does not show there.
+- Tests 10/10; nested with the real panel: notches 5 -> 6 -> 8 -> 7, trackpad 9, three back 6. Evidence:
+  Documents/Mesmerize/dist-local/lens-shape/review.html.
+- Next: owner looks at it on the real screen.

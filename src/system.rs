@@ -7,7 +7,7 @@
 use cosmic::cosmic_config::{Config, ConfigSet, CosmicConfigEntry};
 use cosmic::cosmic_theme::{AlphaMap, BlurStrength, Theme, ThemeBuilder};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Highest frost level (COSMIC has 14 levels, 0..=13).
 pub const FROST_MAX: u8 = 13;
@@ -41,6 +41,29 @@ impl Glass {
     pub fn frost_unit(self) -> f32 {
         f32::from(self.frost) / f32::from(FROST_MAX)
     }
+}
+
+impl Glass {
+    /// The slider position after `notches` of the wheel, one level each. Frost has 14 levels, so parts of a notch
+    /// (fine wheels, trackpads) are kept in `rest` until they make a whole one: by themselves they would round away.
+    pub fn frost_after(self, notches: f32, rest: &mut f32) -> f32 {
+        if notches * *rest < 0.0 {
+            *rest = 0.0;
+        }
+        *rest += notches;
+        let levels = (*rest + 0.001 * notches.signum()).trunc();
+        *rest -= levels;
+        let frost = (f32::from(self.frost) + levels).clamp(0.0, f32::from(FROST_MAX)) as u8;
+        Glass { frost, ..self }.frost_unit()
+    }
+}
+
+/// Whether this wheel event is the one before it again. In an applet every one comes twice, within a millisecond:
+/// winit and libcosmic's own Wayland code each have a `wl_pointer` and both report it.
+pub fn is_twin(notches: f32, now: Instant, last: &mut Option<(f32, Instant)>) -> bool {
+    let twin = last.is_some_and(|(n, at)| n == notches && now.duration_since(at) < Duration::from_millis(5));
+    *last = (!twin).then_some((notches, now));
+    twin
 }
 
 /// Slider position 0..1 to a frost level.
@@ -129,6 +152,35 @@ mod tests {
             let back = alpha_map(opacity).guess_offset();
             assert!((back - opacity).abs() < 0.01, "{opacity} came back as {back}");
         }
+    }
+
+    #[test]
+    fn a_wheel_notch_is_one_frost_level() {
+        for parts in [1, 8, 20] {
+            let mut glass = Glass { frost: 0, opacity: 0.5 };
+            let mut rest = 0.0;
+            for (way, ends) in [(1.0, 1..=FROST_MAX + 2), (-1.0, 1..=FROST_MAX + 2)] {
+                for notch in ends {
+                    for _ in 0..parts {
+                        glass.frost = frost_level(glass.frost_after(way / parts as f32, &mut rest));
+                    }
+                    let up = notch.min(FROST_MAX);
+                    assert_eq!(glass.frost, if way > 0.0 { up } else { FROST_MAX - up }, "{parts} parts, notch {notch}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn wheel_events_that_come_twice_count_once() {
+        let start = Instant::now();
+        let count = |events: &[(u64, f32)]| {
+            let mut last = None;
+            events.iter().filter(|(ms, n)| !is_twin(*n, start + Duration::from_millis(*ms), &mut last)).count()
+        };
+        assert_eq!(count(&[(0, 1.0), (0, 1.0)]), 1);
+        assert_eq!(count(&[(0, 1.0), (0, 1.0), (1, 1.0), (1, 1.0)]), 2);
+        assert_eq!(count(&[(0, 1.0), (30, 1.0), (60, -1.0)]), 3);
     }
 
     #[test]
