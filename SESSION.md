@@ -1,5 +1,9 @@
 # SESSION — mesmer-glass (tray applet)
 
+## 2026-12-25 12:45 · 0.5.0: Magnify slider back, INSTALLED (panel shows it after the next login)
+- Owner asked for it. Store key `magnify` 0.5 to 2, default 2; needs compositor mz28. Rollback: Mesmerize/dist-local/rollback/mesmer-glass-applet-0.4.1.
+- Tested offscreen with the real panel: Mesmerize/dist-local/applets-check/mg5/all.png. Not pushed.
+
 ## 2026-12-22
 - Name chosen by the owner: Mesmer Glass. Crate mesmer-glass-applet (libcosmic applet, path ../upstream/libcosmic, features applet-token, tokio, wgpu, winit, wayland).
 - Shader copied from iced-glass-tester (src/shaders/header, lens_layer, fragment). The tester keeps its own copy; this crate is the successor.
