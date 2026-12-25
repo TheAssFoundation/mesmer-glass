@@ -3,7 +3,7 @@
 //! Mesmer Glass: a COSMIC panel applet. The panel button opens a popup with the material chooser and the
 //! lens controls (refraction, frost, magnify, tilt, reveal, shadow). The compositor draws the glass.
 
-use crate::materials::{self, CATEGORIES, Settings, Store};
+use crate::materials::{self, CATEGORIES, MAX_REFRACTION, Settings, Store};
 use crate::system;
 use cosmic::app::{Core, Task};
 use cosmic::iced::core::window;
@@ -120,7 +120,7 @@ impl App {
         let list = list
             .push(labelled(
                 format!("Refraction {:.3}", s.refraction),
-                tuned(0.0..=0.3, s.refraction, Message::Refraction),
+                tuned(0.0..=MAX_REFRACTION, s.refraction, Message::Refraction),
             ))
             .push(labelled(
                 format!("Frost {}", self.system.frost + 1),

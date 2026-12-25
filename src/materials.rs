@@ -13,6 +13,8 @@ pub const STORE_VERSION: u64 = 1;
 pub const DEFAULT_MATERIAL: &str = "liquid";
 /// Default refraction: double the first value tried (0.06), as in the iced tester.
 pub const DEFAULT_REFRACTION: f32 = 0.12;
+/// The most refraction: more bends past the rim and distorts titles and edges. The compositor has the same limit.
+pub const MAX_REFRACTION: f32 = 0.2;
 /// Colour fringe at the rim; the same default as the compositor (liquidGL's 0.8 is far too wide on a desktop).
 pub const DEFAULT_ABERRATION: f32 = 0.2;
 
@@ -207,7 +209,7 @@ impl Store {
     pub fn settings(&self) -> Settings {
         let d = defaults();
         Settings {
-            refraction: self.number("refraction", 0.0, 0.3, d.refraction),
+            refraction: self.number("refraction", 0.0, MAX_REFRACTION, d.refraction),
             frost: self.number("frost", 0.0, 1.0, d.frost),
             aberration: self.number("aberration", 0.0, 1.0, d.aberration),
             magnify: self.number("magnify", 0.5, 2.0, d.magnify),

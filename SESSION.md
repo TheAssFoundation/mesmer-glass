@@ -59,3 +59,12 @@
 ## 2026-12-24 — 0.3.0: 44 materials can be chosen
 - All but Slime, Riptide and Retro are live (compositor mz17). Popup 408 px wide, names in the text colour. 7 tests pass; clicks
   checked in a nested session (Mesmerize dist-local/glass-materials/ap-sheet.png). Installed; the panel uses it from the next login. Not pushed.
+
+## 2026-12-24 — 0.3.1: "Play sweep" for LabradoriteGL
+- Owner needs labradorite's live sweep and wanted only a toggle in this app (no speed or colour sliders). The switch shows under the
+  chooser while LabradoriteGL is chosen; store key sweep (bool, default on). Needs compositor mz17.1 or mz19. 8 tests pass; the switch was
+  clicked off and on in a nested session (Mesmerize dist-local/glass-sweep/). Installed; used from the next login. Not pushed.
+
+## 2026-12-24 — 0.3.2: Refraction ends at 0.200
+- Owner: above 0.200 the frame is clipped and titles and edges distort; below it is right. Slider and stored value stop there, as in
+  the compositor (mz20). 8 tests pass. Installed; used from the next login. Not pushed.
