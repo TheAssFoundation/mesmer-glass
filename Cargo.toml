@@ -1,6 +1,6 @@
 [package]
 name = "mesmer-glass-applet"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2024"
 license = "MIT"
 description = "COSMIC panel applet: settings of the Mesmerize glass"
@@ -18,4 +18,4 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 git = "https://github.com/pop-os/libcosmic"
 rev = "3479b2fdd44c91d573628afd28888beefbb62ddc"
 default-features = false
-features = ["applet-token", "tokio", "wgpu", "winit", "wayland"]
+features = ["applet-token", "tokio", "winit", "wayland"]

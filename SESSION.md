@@ -1,5 +1,9 @@
 # SESSION — mesmer-glass (tray applet)
 
+## 2026-12-26 · 0.5.1: light like the other applets, INSTALLED (panel shows it after the next login)
+- Owner: "the mesmer glass panel is heavy". It was built with libcosmic's `wgpu`, left from the old lens preview, which loads every graphics driver including the software one. Feature removed; nothing used it any more.
+- Same offscreen panel: 100 MB (PSS) and 58 threads before, 17 MB and 22 threads after; popup looks the same (Mesmerize/dist-local/tray/re-new/glass.png). 10 tests pass. Rollback: Mesmerize/dist-local/rollback/mesmer-glass-applet-0.5.0. Not pushed.
+
 ## 2026-12-25 12:45 · 0.5.0: Magnify slider back, INSTALLED (panel shows it after the next login)
 - Owner asked for it. Store key `magnify` 0.5 to 2, default 2; needs compositor mz28. Rollback: Mesmerize/dist-local/rollback/mesmer-glass-applet-0.4.1.
 - Tested offscreen with the real panel: Mesmerize/dist-local/applets-check/mg5/all.png. Not pushed.
